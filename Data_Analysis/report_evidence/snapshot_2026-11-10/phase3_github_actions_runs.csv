@@ -1,0 +1,4 @@
+event,conclusion,runs,median_minutes,first_run_utc,last_run_utc
+schedule,success,191,8.0,2026-09-28 08:51:14+00:00,2026-11-10 03:20:02+00:00
+workflow_dispatch,failure,6,4.5,2026-09-28 08:51:14+00:00,2026-11-10 03:20:02+00:00
+workflow_dispatch,success,919,7.8,2026-09-28 08:51:14+00:00,2026-11-10 03:20:02+00:00

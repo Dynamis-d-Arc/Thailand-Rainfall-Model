@@ -29,6 +29,13 @@ LABELS = "labels_v2"
 LAPTOP_ERA = ("2026-08-29 14:00", "2026-09-28 16:00")   # dashboard launch -> cloud job
 CLOUD_ERA = ("2026-09-28 16:00", "2026-10-27 16:00")    # cloud job -> report snapshot
 WINDOW_30D = ("2026-09-27 16:00", "2026-10-27 16:00")   # NFR6 window
+# PHASE3_SNAPSHOT="2026-11-10 10:00" writes a later snapshot into its own folder, so the
+# 27 Oct evidence above is never overwritten
+SNAP = os.environ.get("PHASE3_SNAPSHOT")
+if SNAP:
+    OUT = OUT / f"snapshot_{SNAP[:10]}"
+    CLOUD_ERA = (CLOUD_ERA[0], SNAP)
+    WINDOW_30D = (f"{pd.Timestamp(SNAP) - pd.Timedelta('30D'):%Y-%m-%d %H:%M}", SNAP)
 
 
 def save(df, name):
@@ -145,21 +152,22 @@ def coverage():
         return n, hours, round(100 * n / hours, 1)
 
     rows = []
-    for name, era in [("laptop only (29 Aug to 28 Sep)", LAPTOP_ERA), ("laptop + cloud (28 Sep to 27 Oct)", CLOUD_ERA),
-                      ("last 30 days to 27 Oct 16:00 (NFR6)", WINDOW_30D)]:
+    end = pd.Timestamp(CLOUD_ERA[1])
+    for name, era in [("laptop only (29 Aug to 28 Sep)", LAPTOP_ERA), (f"laptop + cloud (28 Sep to {end:%d %b})", CLOUD_ERA),
+                      (f"last 30 days to {end:%d %b %H:%M} (NFR6)", WINDOW_30D)]:
         for src, st in [("all sources", everything), ("cloud branch only", conv(cloud))]:
             n, h, pct = cov(st, era)
             rows.append({"era": name, "source": src, "start": era[0], "end": era[1],
                          "hours_with_prediction": n, "hours_in_era": h, "coverage_pct": pct})
     save(pd.DataFrame(rows), "phase3_hourly_coverage.csv")
-    s = pd.Series(sorted(x for x in everything if pd.Timestamp("2026-08-29") <= x < pd.Timestamp("2026-10-27")))
+    s = pd.Series(sorted(x for x in everything if pd.Timestamp("2026-08-29") <= x < end.normalize()))
     daily = s.dt.date.value_counts().sort_index()
     save(pd.DataFrame({"date": daily.index, "issue_hours_with_prediction": daily.values}),
          "phase3_hourly_coverage_by_day.csv")
 
 
 def github_actions():
-    raw = subprocess.run(["gh", "run", "list", "--workflow", "hourly-predict.yml", "--limit", "1000",
+    raw = subprocess.run(["gh", "run", "list", "--workflow", "hourly-predict.yml", "--limit", "5000",
                           "--json", "conclusion,event,createdAt,startedAt,updatedAt"],
                          capture_output=True, text=True, cwd=ROOT).stdout
     df = pd.DataFrame(json.loads(raw))
@@ -183,6 +191,30 @@ def ir_health():
                        "cold_top_share_of_rain_weighted": g.apply(
                            lambda x: np.average(x.cold235_given_rain, weights=x.wet_cells)).round(3).values}),
          f"phase3_ir_health_live_labeled_by_month_{LABELS}.csv")
+
+
+def frozen_build():
+    """Prospective scores of the corrected-label build (model_build set, live since 28 Oct 2026)
+    against every logged baseline, each on the issue hours both have. The om_only row is the
+    no-infrared shadow model, so model minus om_only is the infrared gain measured live."""
+    v = pd.read_csv(DEPLOY / f"v10_verification_log_{LABELS}.csv")
+    b = pd.read_csv(DEPLOY / f"v10_baseline_log_{LABELS}.csv")
+    v = v[v.model_build.fillna("").astype(str).str.len() > 0]
+    rows = []
+    for (t, base), d in v.merge(b, on=["stamp", "target"], suffixes=("", "_b")).groupby(["target", "baseline"]):
+        d = d.dropna(subset=["roc_auc", "roc_auc_b"])
+        diff = d.roc_auc - d.roc_auc_b
+        # 95% interval over day means, so the hours of one day move together
+        day = diff.groupby(pd.to_datetime(d.issue_local).dt.date).mean()
+        half = 1.96 * day.std(ddof=1) / np.sqrt(len(day))
+        rows.append({"target": t, "baseline": base, "issue_hours": len(d), "days": len(day),
+                     "first_issue": d.issue_local.min(), "last_issue": d.issue_local.max(),
+                     "model_roc": round(d.roc_auc.mean(), 3), "baseline_roc": round(d.roc_auc_b.mean(), 3),
+                     "model_minus_baseline_roc": round(diff.mean(), 3),
+                     "ci_lo": round(day.mean() - half, 3), "ci_hi": round(day.mean() + half, 3),
+                     "pct_hours_model_wins_roc": round(100 * (diff > 0).mean(), 1),
+                     "model_brier": round(d.brier.mean(), 3), "baseline_brier": round(d.brier_b.mean(), 3)})
+    save(pd.DataFrame(rows), f"phase3_frozen_build_vs_baselines_{LABELS}.csv")
 
 
 if __name__ == "__main__":

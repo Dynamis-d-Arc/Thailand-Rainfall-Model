@@ -1,0 +1,7 @@
+era,source,start,end,hours_with_prediction,hours_in_era,coverage_pct
+laptop only (29 Aug to 28 Sep),all sources,2026-08-29 14:00,2026-09-28 16:00,325,722,45.0
+laptop only (29 Aug to 28 Sep),cloud branch only,2026-08-29 14:00,2026-09-28 16:00,0,722,0.0
+laptop + cloud (28 Sep to 10 Nov),all sources,2026-09-28 16:00,2026-11-10 10:00,1009,1026,98.3
+laptop + cloud (28 Sep to 10 Nov),cloud branch only,2026-09-28 16:00,2026-11-10 10:00,1000,1026,97.5
+last 30 days to 10 Nov 10:00 (NFR6),all sources,2026-10-11 10:00,2026-11-10 10:00,705,720,97.9
+last 30 days to 10 Nov 10:00 (NFR6),cloud branch only,2026-10-11 10:00,2026-11-10 10:00,700,720,97.2
