@@ -450,7 +450,10 @@ def phase_parity():
 # probability + flag for each of the 6 targets.
 
 # %%
-def fetch_live_om(grid, batch_size=50, sleep_s=1.0, retries=6):
+# Pacing: Open-Meteo's free limit is 600 calls a minute per address and every cell counts, so
+# 833 cells in under a minute (sleep 1 s, as before 2026-12-09) broke it by itself: the 429s
+# landed at batch 13-14, just past 600 cells. 8 s a batch keeps it under 375 cells a minute.
+def fetch_live_om(grid, batch_size=50, sleep_s=8.0, retries=6):
     """Pull the 24 h ecmwf_ifs history the OM features need, 50 cells per call.
 
     Retries cover two different failures. HTTP 429 gets a long, escalating
