@@ -79,9 +79,12 @@ live since 2026-12-17. `.github/workflows/pages.yml` runs after every `hourly-pr
 is involved and the live models are not touched.
 
 - The map and the hourly IR proxy follow the cloud forecasts.
-- The skill panel and the labelled IR-health months come from the logs committed to
-  `main`, so online they are only as fresh as the last data commit. The skill window is
-  the 14 days up to the newest graded hour, not up to now.
+- The skill panel and the labelled IR-health months need this laptop's scoring logs.
+  `push_live_logs.py`, run by the hourly watchdog, pushes them to the `live-logs` branch
+  when they change (plumbing only: no working-tree, index or branch change here), and the
+  workflow lays them over `main`'s copies. Online they lag the laptop by an hour or two,
+  more while it sleeps; a failed push is logged in `data/watchdog.log`. The skill window
+  is the 14 days up to the newest graded hour, not up to now.
 - Hours only this laptop produced are not online (the cloud covers ~99%).
 
 ## V9 health metric

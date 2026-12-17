@@ -11,6 +11,7 @@ Checks that the system is actually alive and raises a Windows toast when it is n
    ingestion stalls happen; verification pauses until it resumes)
 
 Alerts are debounced to one per kind per DEBOUNCE_H via data/watchdog_state.json.
+After the checks it pushes the scoring logs for the online dashboard (push_live_logs.py).
 Runs cleanly under pythonw (no console); the toast subprocess is spawned hidden.
 
 Usage:
@@ -213,6 +214,14 @@ def main():
     STATE.write_text(json.dumps(state), encoding="utf-8")
     out(f"{len(problems)} problem(s), {sent} toast(s) sent"
         + (f": {', '.join(problems)}" if problems else ""))
+
+    # the online dashboard's skill panel reads these logs from GitHub; a failed push only
+    # leaves that panel a little older, so it must never stop the checks above
+    try:
+        import push_live_logs
+        out(f"live logs: {push_live_logs.push()}")
+    except Exception as exc:
+        out(f"live logs push failed: {exc}")
 
 
 if __name__ == "__main__":

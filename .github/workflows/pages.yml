@@ -2,8 +2,8 @@
 #
 # Runs after every hourly-predict run, so the online map follows the cloud forecasts with
 # no laptop involved. hourly-predict itself is not touched: if this job fails, only the
-# web copy goes stale. Dashboard/build_pages.py says which panels are only as fresh as
-# the last data commit to main.
+# web copy goes stale. The skill panel needs the laptop's scoring logs, which arrive on
+# the live-logs branch (Dashboard/push_live_logs.py, run hourly by the watchdog).
 name: pages
 
 on:
@@ -55,6 +55,14 @@ jobs:
           git -C "$PRED" sparse-checkout set --no-cone --stdin < "$RUNNER_TEMP/want.txt"
           git -C "$PRED" checkout --quiet predictions
           echo "fetched $(ls "$PRED" | wc -l) of $(wc -l < "$RUNNER_TEMP/want.txt") prediction files"
+
+      - name: Use the laptop's newest scoring logs
+        # pushed hourly by Dashboard/push_live_logs.py; without them main's committed copies are used
+        run: |
+          if git fetch --quiet --depth 1 origin live-logs; then
+            git archive FETCH_HEAD | tar -x -C ML_Model_V2/trained_models/om_thailand_rain_v10_deploy
+            git log -1 --format='live-logs from %ci' FETCH_HEAD
+          fi
 
       - run: python Dashboard/build_pages.py "$RUNNER_TEMP/predictions" _site
 

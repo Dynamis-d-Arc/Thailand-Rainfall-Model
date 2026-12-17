@@ -2,9 +2,10 @@
 
 The page only reads JSON from data/, so the online copy needs no server: this converts the
 cloud prediction CSVs with the server's own code. Nothing here touches the live models.
-The skill panel and the labelled IR-health months come from the logs committed to main,
-so online they are only as fresh as the last data commit; the hourly live IR proxy is
-rebuilt from the prediction CSVs, so it stays current.
+The skill panel and the labelled IR-health months come from the laptop's logs, which
+push_live_logs.py puts on the `live-logs` branch hourly (the workflow lays them over
+main's committed copies), so online they lag the laptop by an hour or two; the hourly
+live IR proxy is rebuilt from the prediction CSVs, so it stays current.
 
     python Dashboard/build_pages.py <dir with v10_predictions_*.csv> <site dir>
 """
@@ -18,9 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 import rainwatch_server as server
-
-LOGS = ["v10_verification_log_labels_v2.csv", "v10_baseline_log_labels_v2.csv",
-        "v10_health_log.csv", "v10_health_labeled_live_labels_v2.csv"]
+from push_live_logs import LOGS
 
 
 def health_row(df):
