@@ -1,0 +1,66 @@
+# Publish a read-only copy of the Rainwatch dashboard to GitHub Pages.
+#
+# Runs after every hourly-predict run, so the online map follows the cloud forecasts with
+# no laptop involved. hourly-predict itself is not touched: if this job fails, only the
+# web copy goes stale. Dashboard/build_pages.py says which panels are only as fresh as
+# the last data commit to main.
+name: pages
+
+on:
+  workflow_run:
+    workflows: [hourly-predict]
+    types: [completed]
+  # backstop for an hour whose workflow_run event never arrives
+  schedule:
+    - cron: '50 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - run: pip install pandas==3.0.3
+
+      - name: Fetch the last 31 days of cloud predictions
+        run: |
+          set -euo pipefail
+          PRED="$RUNNER_TEMP/predictions"
+          # blob-less sparse clone: the branch holds every hour since September, only a month
+          # is needed. A sparse checkout fetches the blobs in one batch; a pathspec checkout
+          # fetched them one at a time and took over ten minutes.
+          git clone --quiet --filter=blob:none --no-checkout --depth 1 --branch predictions \
+            "https://github.com/${{ github.repository }}" "$PRED"
+          SINCE="v10_predictions_$(TZ=Asia/Bangkok date -d '31 days ago' +%Y%m%d)"
+          git -C "$PRED" ls-tree --name-only HEAD | awk -v s="$SINCE" '$0 >= s' > "$RUNNER_TEMP/want.txt"
+          git -C "$PRED" sparse-checkout set --no-cone --stdin < "$RUNNER_TEMP/want.txt"
+          git -C "$PRED" checkout --quiet predictions
+          echo "fetched $(ls "$PRED" | wc -l) of $(wc -l < "$RUNNER_TEMP/want.txt") prediction files"
+
+      - run: python Dashboard/build_pages.py "$RUNNER_TEMP/predictions" _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

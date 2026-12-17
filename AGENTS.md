@@ -30,6 +30,7 @@ root-level notebooks and scripts and most of them are superseded.
 | Prediction / health / baseline logs | `.../om_thailand_rain_v10_deploy/v10_*.csv` |
 | Dashboard server (localhost:8901) | `Dashboard/rainwatch_server.py`, `Dashboard/index.html` |
 | Cloud hourly predict | `.github/workflows/hourly-predict.yml` |
+| Online dashboard copy (GitHub Pages, read-only) | `.github/workflows/pages.yml`, `Dashboard/build_pages.py` |
 | Verification against observed rain | `Dashboard/verify_imerg.py` |
 
 ## The experiment chain (root-level `.py` files, jupytext percent format)

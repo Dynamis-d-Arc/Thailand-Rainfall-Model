@@ -70,6 +70,20 @@ switching branch. Snapshots older than `RETENTION_DAYS` are skipped rather than
 pulled, so sync and pruning do not fight. When both the laptop and the cloud
 produce the same hour, whichever lands first wins and the other is ignored.
 
+## Online copy (GitHub Pages)
+
+https://dynamis-d-arc.github.io/Thailand-Rainfall-Model/ is a read-only copy of this page,
+live since 2026-12-17. `.github/workflows/pages.yml` runs after every `hourly-predict` run
+(plus a `:50` backstop), fetches the last 31 days of the `predictions` branch and runs
+`build_pages.py`, which converts them with this server's own `convert_all()`. No laptop
+is involved and the live models are not touched.
+
+- The map and the hourly IR proxy follow the cloud forecasts.
+- The skill panel and the labelled IR-health months come from the logs committed to
+  `main`, so online they are only as fresh as the last data commit. The skill window is
+  the 14 days up to the newest graded hour, not up to now.
+- Hours only this laptop produced are not online (the cloud covers ~99%).
+
 ## V9 health metric
 
 The page's "IR health" panel tracks p(cold-top ≤235 K near cell | rain) — the V9
