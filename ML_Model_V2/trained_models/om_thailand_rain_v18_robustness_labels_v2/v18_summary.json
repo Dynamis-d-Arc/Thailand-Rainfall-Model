@@ -1,0 +1,45 @@
+{
+  "target": "h1_1.0mm",
+  "report_rows": 1612688,
+  "seed_mean": {
+    "roc_auc": 0.90571,
+    "pr_auc": 0.63686,
+    "brier_skill": 0.36269
+  },
+  "seed_std": {
+    "roc_auc": 0.00011,
+    "pr_auc": 0.00044,
+    "brier_skill": 0.00031
+  },
+  "seed_range": {
+    "roc_auc": 0.0003,
+    "pr_auc": 0.00102,
+    "brier_skill": 0.00073
+  },
+  "search_best_config": 4,
+  "search_best_params": {
+    "n_estimators": 500,
+    "learning_rate": 0.04,
+    "num_leaves": 63,
+    "min_child_samples": 200,
+    "subsample": 0.7,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.6,
+    "reg_lambda": 1.0
+  },
+  "search_mean_roc_live": 0.88818,
+  "search_mean_roc_best": 0.88832,
+  "tuned_minus_live_seed42": {
+    "roc_auc": 0.00021,
+    "pr_auc": 0.00034,
+    "brier_skill": 0.00049
+  },
+  "protocol": "V13 panel and 2-month blocks, 24 h purge, 12% random calibration rows, isotonic; search scored on blocks [1, 4, 11] with 1,000,000 sampled fit rows, everything else on blocks [0, 2, 5, 7, 9, 12] with all rows",
+  "caveats": [
+    "one target of six; LightGBM only (h3 and h6 use HistGradientBoosting)",
+    "12 random settings is a small search, not an optimum",
+    "permutation importance splits credit between correlated columns; read the two ALL rows for the block-level answer",
+    "no confidence interval on tuned minus live; compare it with seed_range"
+  ],
+  "smoke": false
+}
