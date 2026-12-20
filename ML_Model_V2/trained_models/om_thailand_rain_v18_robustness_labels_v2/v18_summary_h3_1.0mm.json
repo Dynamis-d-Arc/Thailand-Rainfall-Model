@@ -1,0 +1,70 @@
+{
+  "target": "h3_1.0mm",
+  "live_algorithm": "hist_gradient_boosting",
+  "report_rows": 1612688,
+  "seed_mean": {
+    "roc_auc": 0.89171,
+    "pr_auc": 0.68547,
+    "brier_skill": 0.37411
+  },
+  "seed_std": {
+    "roc_auc": 0.00012,
+    "pr_auc": 0.00051,
+    "brier_skill": 0.00034
+  },
+  "seed_range": {
+    "roc_auc": 0.00031,
+    "pr_auc": 0.00131,
+    "brier_skill": 0.00079
+  },
+  "search_best_config": 9,
+  "search_best_params": {
+    "learning_rate": 0.03,
+    "max_iter": 1000,
+    "max_leaf_nodes": 63,
+    "l2_regularization": 1.0,
+    "min_samples_leaf": 80,
+    "max_features": 1.0
+  },
+  "search_mean_roc_live": 0.86725,
+  "search_mean_roc_best": 0.86874,
+  "tuned_minus_live_seed42": {
+    "roc_auc": 0.00126,
+    "pr_auc": 0.00391,
+    "brier_skill": 0.00256
+  },
+  "algo_lightgbm_minus_live_seed42": {
+    "roc_auc": 0.00111,
+    "pr_auc": 0.00295,
+    "brier_skill": 0.00246
+  },
+  "algo_xgboost_minus_live_seed42": {
+    "roc_auc": 0.00123,
+    "pr_auc": 0.00303,
+    "brier_skill": 0.00271
+  },
+  "algo_random_forest_minus_live_seed42": {
+    "roc_auc": -0.00334,
+    "pr_auc": -0.00953,
+    "brier_skill": -0.00923
+  },
+  "algo_logistic_minus_live_seed42": {
+    "roc_auc": -0.00995,
+    "pr_auc": -0.03009,
+    "brier_skill": -0.02577
+  },
+  "algo_mlp_torch_minus_live_seed42": {
+    "roc_auc": -0.00091,
+    "pr_auc": -0.0024,
+    "brier_skill": -0.00136
+  },
+  "protocol": "V13 panel and 2-month blocks, 24 h purge, 12% random calibration rows, isotonic; search scored on blocks [1, 4, 11] with 1,000,000 sampled fit rows, everything else on blocks [0, 2, 5, 7, 9, 12] with all rows",
+  "caveats": [
+    "one target of six per run",
+    "12 random settings is a small search, not an optimum",
+    "permutation importance splits credit between correlated columns; read the two ALL rows for the block-level answer",
+    "no confidence interval on the differences; compare them with seed_range",
+    "algo_ runs are untuned; random_forest and logistic fit on {'random_forest': 300000, 'logistic': 300000} sampled rows; mlp_torch tries [(256, 0.001), (512, 0.0003)] (units, learning rate), early-stops on blocks [1, 4, 11] and so trains on three blocks fewer"
+  ],
+  "smoke": false
+}

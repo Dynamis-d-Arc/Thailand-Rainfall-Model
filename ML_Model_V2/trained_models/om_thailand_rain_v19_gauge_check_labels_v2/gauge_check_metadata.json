@@ -1,0 +1,11 @@
+{
+  "question": "Is the Himawari IR gain still there when the grader is a rain gauge, which no satellite feeds?",
+  "method": "stored V13 out-of-fold probabilities (hw_allseason vs om_only), identical rows, cells containing a TMD gauge; gauge label = max gauge in the cell >= threshold in every hour-complete window [t, t+h); IMERG label = the panel's labels_v2",
+  "n_bootstrap": 1000,
+  "interval": "95% day-block bootstrap, stamp shift 0 only",
+  "caveats": [
+    "Bangkok region only; the gauge table ends 2026-06-24 and has no Jan-Apr 2026",
+    "a gauge is a point and the cell is ~25 km, so the gauge label misses rain elsewhere in the cell; ROC against gauges is expected to be lower for both models",
+    "gauge stamp convention assumed, see gauge_stamp_shift_h for the sensitivity"
+  ]
+}
