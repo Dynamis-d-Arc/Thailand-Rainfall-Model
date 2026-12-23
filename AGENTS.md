@@ -69,9 +69,9 @@ root-level notebooks and scripts and most of them are superseded.
 
 - Every root-level `*.ipynb`, `BKK_3_Class_*`, `BKK_Rain_V0..V2*`,
   `TMD_BKK_*`, `OM_BKK_V1`: July 2026 exploration, replaced by the V3 protocol.
-- `ML_Models/`: the first Bangkok model (pre-V2). `outputs/`: old maps.
-- `ML_Model_V2/train_bkk_rain_next_*h.py` and `build_bkk_rain_v2_deploy.py`:
-  Bangkok V2, replaced by V3+.
+- `ML_Model_V2/build_bkk_rain_v2_deploy.py`: Bangkok V2, replaced by V3+.
+- Removed 2026-12-23, in git history up to `c17dfd6`: `ML_Models/` (first Bangkok model), `outputs/` (old maps),
+  `ML_Model_V2/train_bkk_rain_next_*h.py`, `BKK_3_Class_V5.ipynb`, `db_check.py` and four duplicate notebooks.
 
 ## Conventions that bite
 
