@@ -1,0 +1,11 @@
+{
+  "live_build": "2026-10-28 02:59:33",
+  "label_version": "labels_v2",
+  "min_fit_days": 14,
+  "gap_hours": 30,
+  "cell_prior": 20.0,
+  "test": "2026-11-11 00:00:00 .. 2026-12-15 19:00:00",
+  "issues": 830,
+  "rows": 691390,
+  "bootstrap": "1000 day blocks"
+}

@@ -1,0 +1,8 @@
+{
+  "question": "Does the nationwide model beat the raw ECMWF rain and climatology on the cross-validation rows?",
+  "method": "stored V13 out-of-fold probabilities, identical rows for every column",
+  "caveats": [
+    "raw ECMWF rain is an amount, so it is ranked (ROC-AUC) and has no Brier score",
+    "archived ECMWF values can come from a fresher run than a live forecast would have, which favours the raw ECMWF column"
+  ]
+}

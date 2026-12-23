@@ -44,7 +44,8 @@ root-level notebooks and scripts and most of them are superseded.
   `V10` (deploy), `V12` (multiband pilot, not deployed), `V13` (dry season),
   `V14` (forward-in-time replay of the deploy recipe: train 2024-07..2025-06, calibrate
   2025-07..12, test 2026; checks the blocked CV and the random calibration split),
-  `V15` (no fits: onset/continue/stop slices, day-block bootstrap CIs, reliability figure).
+  `V15` (no fits: onset/continue/stop slices, day-block bootstrap CIs, reliability figure),
+  `V16` (walk-forward correction of too-high live any-rain percentages; experiment only, not live).
 - Each experiment writes to `ML_Model_V2/trained_models/<experiment_name>/`.
   Search there for stored metrics, fold tables and manifests.
 - `ML_Model_V2/_th_cache_labels_v2/`, `_v3_cache_labels_v2/`, `cache/` are regenerable fold

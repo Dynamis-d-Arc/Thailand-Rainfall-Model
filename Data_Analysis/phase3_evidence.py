@@ -193,6 +193,15 @@ def ir_health():
          f"phase3_ir_health_live_labeled_by_month_{LABELS}.csv")
 
 
+def block_interval(day, block=7, draws=10_000):
+    """95% interval for the mean of a daily series, resampling runs of `block` consecutive days,
+    because neighbouring days share weather and are not independent."""
+    x = day.to_numpy()
+    starts = np.random.default_rng(20261223).integers(0, len(x), (draws, -(-len(x) // block)))
+    pick = (starts[:, :, None] + np.arange(block)) % len(x)
+    return np.percentile(x[pick.reshape(draws, -1)[:, :len(x)]].mean(axis=1), [2.5, 97.5])
+
+
 def frozen_build():
     """Prospective scores of the corrected-label build (model_build set, live since 28 Oct 2026)
     against every logged baseline, each on the issue hours both have. The om_only row is the
@@ -207,11 +216,13 @@ def frozen_build():
         # 95% interval over day means, so the hours of one day move together
         day = diff.groupby(pd.to_datetime(d.issue_local).dt.date).mean()
         half = 1.96 * day.std(ddof=1) / np.sqrt(len(day))
+        block_lo, block_hi = block_interval(day)
         rows.append({"target": t, "baseline": base, "issue_hours": len(d), "days": len(day),
                      "first_issue": d.issue_local.min(), "last_issue": d.issue_local.max(),
                      "model_roc": round(d.roc_auc.mean(), 3), "baseline_roc": round(d.roc_auc_b.mean(), 3),
                      "model_minus_baseline_roc": round(diff.mean(), 3),
                      "ci_lo": round(day.mean() - half, 3), "ci_hi": round(day.mean() + half, 3),
+                     "ci_lo_7day_blocks": round(block_lo, 3), "ci_hi_7day_blocks": round(block_hi, 3),
                      "pct_hours_model_wins_roc": round(100 * (diff > 0).mean(), 1),
                      "model_brier": round(d.brier.mean(), 3), "baseline_brier": round(d.brier_b.mean(), 3)})
     save(pd.DataFrame(rows), f"phase3_frozen_build_vs_baselines_{LABELS}.csv")
